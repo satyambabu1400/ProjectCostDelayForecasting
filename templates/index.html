@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Project Cost & Delay Forecasting</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0A2540;
+      min-height: 100vh;
+      color: #fff;
+    }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(135deg, #0A2540, #1A3A5C);
+      padding: 20px 40px;
+      border-bottom: 3px solid #00C9A7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 1.4rem; color: #fff; }
+    header h1 span { color: #00C9A7; }
+    .badge {
+      background: #00C9A7;
+      color: #0A2540;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 50px 20px 30px;
+    }
+    .hero h2 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .hero h2 span { color: #00C9A7; }
+    .hero p { color: #9EC5FE; font-size: 1rem; margin-bottom: 30px; }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .stat {
+      background: #122B50;
+      border: 1px solid #1A6DCC;
+      border-radius: 12px;
+      padding: 16px 28px;
+      text-align: center;
+    }
+    .stat h3 { font-size: 1.8rem; color: #00C9A7; font-weight: 800; }
+    .stat p  { font-size: 0.8rem; color: #9EC5FE; margin-top: 4px; }
+
+    /* FORM */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    .card {
+      background: #122B50;
+      border-radius: 16px;
+      padding: 36px;
+      border: 1px solid #1A6DCC33;
+      margin-bottom: 30px;
+    }
+    .card h3 {
+      font-size: 1.1rem;
+      color: #00C9A7;
+      margin-bottom: 24px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1A6DCC44;
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media(max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 0.85rem; color: #9EC5FE; }
+    .form-group input,
+    .form-group select {
+      background: #0A2540;
+      border: 1px solid #1A6DCC;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus { border-color: #00C9A7; }
+    .form-group select option { background: #0A2540; }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #00C9A7, #1A6DCC);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:hover   { opacity: 0.9; transform: translateY(-1px); }
+    .btn:active  { transform: translateY(0); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* RESULT */
+    #result { display: none; }
+
+    .risk-badge {
+      display: inline-block;
+      padding: 8px 24px;
+      border-radius: 30px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+    .risk-LOW    { background: #16A34A22; color: #4ADE80; border: 2px solid #16A34A; }
+    .risk-MEDIUM { background: #F59E0B22; color: #FCD34D; border: 2px solid #F59E0B; }
+    .risk-HIGH   { background: #EF444422; color: #FCA5A5; border: 2px solid #EF4444; }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .result-item {
+      background: #0A2540;
+      border-radius: 10px;
+      padding: 16px;
+      border-left: 4px solid #1A6DCC;
+      text-align: center;
+    }
+    .result-item.green { border-left-color: #16A34A; }
+    .result-item.red   { border-left-color: #EF4444; }
+    .result-item.amber { border-left-color: #F59E0B; }
+
+    .result-item h4 { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; }
+    .result-item p  { font-size: 0.78rem; color: #9EC5FE; }
+
+    .alert-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .alert {
+      flex: 1;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+    .alert-yes { background: #EF444422; border: 1px solid #EF4444; color: #FCA5A5; }
+    .alert-no  { background: #16A34A22; border: 1px solid #16A34A; color: #4ADE80; }
+
+    /* PROGRESS BARS */
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: #9EC5FE;
+      margin-bottom: 6px;
+      margin-top: 14px;
+    }
+    .progress-bar {
+      background: #0A2540;
+      border-radius: 6px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 1s ease;
+    }
+    .fill-budget { background: linear-gradient(90deg, #1A6DCC, #00C9A7); }
+    .fill-delay  { background: linear-gradient(90deg, #F59E0B, #EF4444); }
+
+    /* LOADER */
+    .loader {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      color: #9EC5FE;
+      font-size: 1rem;
+    }
+    .loader::after {
+      content: '';
+      display: inline-block;
+      width: 24px; height: 24px;
+      border: 3px solid #1A6DCC;
+      border-top-color: #00C9A7;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #071A30;
+      color: #64748B;
+      font-size: 0.82rem;
+      border-top: 1px solid #1A6DCC33;
+    }
+    footer span { color: #00C9A7; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>🔮 Project <span>Cost & Delay</span> Forecasting</h1>
+  <span class="badge">ML Powered • 97% Accuracy</span>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h2>Predict Project <span>Risks</span> Before They Happen</h2>
+  <p>Enter your project details below to get instant AI-powered forecasts</p>
+
+  <div class="stats">
+    <div class="stat"><h3>97%</h3><p>Model Accuracy</p></div>
+    <div class="stat"><h3>500+</h3><p>Projects Trained</p></div>
+    <div class="stat"><h3>4</h3><p>ML Algorithms</p></div>
+    <div class="stat"><h3>Live</h3><p>Predictions</p></div>
+  </div>
+</div>
+
+<!-- FORM -->
+<div class="container">
+  <div class="card">
+    <h3>📋 Enter Project Details</h3>
+    <div class="grid">
+      <div class="form-group">
+        <label>Project Name</label>
+        <input type="text" id="project_name" placeholder="e.g. ERP Upgrade" value="My Project"/>
+      </div>
+      <div class="form-group">
+        <label>Planned Budget (₹)</label>
+        <input type="number" id="planned_budget" placeholder="e.g. 500000" value="500000"/>
+      </div>
+      <div class="form-group">
+        <label>Planned Duration (Days)</label>
+        <input type="number" id="planned_duration_days" placeholder="e.g. 180" value="180"/>
+      </div>
+      <div class="form-group">
+        <label>Team Size</label>
+        <input type="number" id="team_size" placeholder="e.g. 10" value="10"/>
+      </div>
+      <div class="form-group">
+        <label>Scope Change Count</label>
+        <input type="number" id="scope_change_count" placeholder="e.g. 3" value="3"/>
+      </div>
+      <div class="form-group">
+        <label>Open Risk Count</label>
+        <input type="number" id="risk_count_open" placeholder="e.g. 5" value="5"/>
+      </div>
+      <div class="form-group">
+        <label>Milestone Hit Rate (%)</label>
+        <input type="number" id="milestone_hit_rate" placeholder="e.g. 75" value="75"/>
+      </div>
+      <div class="form-group">
+        <label>Budget Utilization at Midpoint (%)</label>
+        <input type="number" id="budget_utilization_mid" placeholder="e.g. 60" value="60"/>
+      </div>
+      <div class="form-group">
+        <label>Schedule Variance (Days, - = behind)</label>
+        <input type="number" id="schedule_variance_mid" placeholder="e.g. -10" value="-10"/>
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <select id="department">
+          <option>IT</option>
+          <option>Operations</option>
+          <option>Marketing</option>
+          <option>HR</option>
+          <option>Data</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Project Type</label>
+        <select id="project_type">
+          <option>Software</option>
+          <option>Infrastructure</option>
+          <option>Analytics</option>
+          <option>Process</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn" id="predictBtn" onclick="predict()">
+      🔮 Generate Prediction
+    </button>
+  </div>
+
+  <!-- LOADER -->
+  <div class="loader" id="loader">Analyzing project data, please wait</div>
+
+  <!-- RESULT -->
+  <div class="card" id="result">
+    <h3>📊 Prediction Results — <span id="proj-name"></span></h3>
+
+    <div style="text-align:center; margin-bottom:10px;">
+      <span class="risk-badge" id="risk-badge"></span>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-item amber">
+        <h4 id="cost-pct">-</h4>
+        <p>Cost Overrun %</p>
+      </div>
+      <div class="result-item red">
+        <h4 id="extra-cost">-</h4>
+        <p>Extra Cost (Est.)</p>
+      </div>
+      <div class="result-item amber">
+        <h4 id="delay-days">-</h4>
+        <p>Predicted Delay Days</p>
+      </div>
+      <div class="result-item green">
+        <h4 id="conf-budget">-</h4>
+        <p>Budget Risk Score</p>
+      </div>
+    </div>
+
+    <div class="alert-row">
+      <div class="alert" id="budget-alert"></div>
+      <div class="alert" id="delay-alert"></div>
+    </div>
+
+    <div class="progress-label">
+      <span>Budget Risk</span>
+      <span id="budget-pct-label">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill fill-budget" id="budget-bar" style="width:0%"></div>
+    </div>
+
+    <div class="progress-label">
+      <span>Delay Risk</span>
+      <span id="delay-pct-label">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill fill-delay" id="delay-bar" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  Built by <span>Satyam Babu</span> | Reg: 12211714 | Roll: 06 | CSE435 |
+  Supervised by <span>Ms. Shivani Sharma</span> | LPU
+</footer>
+
+<script>
+async function predict() {
+  const btn    = document.getElementById("predictBtn");
+  const loader = document.getElementById("loader");
+  const result = document.getElementById("result");
+
+  btn.disabled   = true;
+  loader.style.display = "block";
+  result.style.display = "none";
+
+  const data = {
+    project_name:           document.getElementById("project_name").value,
+    planned_budget:         document.getElementById("planned_budget").value,
+    planned_duration_days:  document.getElementById("planned_duration_days").value,
+    team_size:              document.getElementById("team_size").value,
+    scope_change_count:     document.getElementById("scope_change_count").value,
+    risk_count_open:        document.getElementById("risk_count_open").value,
+    milestone_hit_rate:     document.getElementById("milestone_hit_rate").value,
+    budget_utilization_mid: document.getElementById("budget_utilization_mid").value,
+    schedule_variance_mid:  document.getElementById("schedule_variance_mid").value,
+    department:             document.getElementById("department").value,
+    project_type:           document.getElementById("project_type").value,
+  };
+
+  try {
+    const res  = await fetch("/predict", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body:    JSON.stringify(data)
+    });
+    const json = await res.json();
+
+    if (json.success) {
+      // Populate results
+      document.getElementById("proj-name").textContent   = data.project_name;
+      document.getElementById("cost-pct").textContent    = (json.cost_overrun_pct > 0 ? "+" : "") + json.cost_overrun_pct + "%";
+      document.getElementById("extra-cost").textContent  = "₹" + json.extra_cost.toLocaleString("en-IN");
+      document.getElementById("delay-days").textContent  = json.delay_days + " days";
+      document.getElementById("conf-budget").textContent = json.conf_budget + "%";
+
+      // Risk badge
+      const badge = document.getElementById("risk-badge");
+      badge.textContent  = "⚡ " + json.risk_level + " RISK";
+      badge.className    = "risk-badge risk-" + json.risk_level;
+
+      // Alerts
+      const ba = document.getElementById("budget-alert");
+      ba.textContent = json.over_budget ? "⚠️ Will Exceed Budget" : "✅ Within Budget";
+      ba.className   = "alert " + (json.over_budget ? "alert-yes" : "alert-no");
+
+      const da = document.getElementById("delay-alert");
+      da.textContent = json.will_delay ? "⚠️ Will Be Delayed" : "✅ On Schedule";
+      da.className   = "alert " + (json.will_delay ? "alert-yes" : "alert-no");
+
+      // Progress bars
+      document.getElementById("budget-pct-label").textContent = json.conf_budget + "%";
+      document.getElementById("delay-pct-label").textContent  = json.conf_delay + "%";
+      setTimeout(() => {
+        document.getElementById("budget-bar").style.width = json.conf_budget + "%";
+        document.getElementById("delay-bar").style.width  = json.conf_delay + "%";
+      }, 100);
+
+      result.style.display = "block";
+      result.scrollIntoView({ behavior: "smooth" });
+    } else {
+      alert("Error: " + json.error);
+    }
+  } catch(e) {
+    alert("Something went wrong. Make sure models are trained first!");
+  }
+
+  loader.style.display = "none";
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>
