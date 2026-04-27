@@ -6,6 +6,7 @@
 ![Scikit-learn](https://img.shields.io/badge/Scikit--learn-1.8.0-orange?style=for-the-badge&logo=scikit-learn)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-blue?style=for-the-badge&logo=mysql)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
+🌐 **Live Demo:** https://projectcostdelayforecasting.onrender.com
 
 **A Machine Learning-powered system to predict project cost overruns and schedule delays before they happen.**
 
